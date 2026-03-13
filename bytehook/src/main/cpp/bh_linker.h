@@ -59,11 +59,9 @@ bool bh_linker_elf_is_match(const char *linker_elf_name, const char *external_el
 #endif
 
 // used to check maybe-NOT-support for dl-init-fini-monitor at compile time
-#if defined(__aarch64__) || (defined(__arm__) && __ANDROID_API__ >= __ANDROID_API_L__)
-#define BH_LINKER_MAYBE_NOT_SUPPORT_DL_INIT_FINI_MONITOR 0
-#else
+// Always 1: shadowhook may fail on modified linkers (e.g. Huawei),
+// so we always compile the fallback dlopen-based monitor code.
 #define BH_LINKER_MAYBE_NOT_SUPPORT_DL_INIT_FINI_MONITOR 1
-#endif
 
 // used to check confirmed-support for dl-init-fini-monitor at runtime
 bool bh_linker_is_support_dl_init_fini_monitor(void);

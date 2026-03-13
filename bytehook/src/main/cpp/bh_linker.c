@@ -199,6 +199,13 @@ bool bh_linker_elf_is_match(const char *linker_elf_name, const char *external_el
 }
 
 bool bh_linker_is_support_dl_init_fini_monitor(void) {
+  // Check if shadowhook actually initialized successfully at runtime.
+  // On some devices (e.g. Huawei) the linker is modified and shadowhook
+  // cannot hook call_constructors/call_destructors, so we must fallback
+  // to the dlopen-based monitor.
+  extern int shadowhook_get_init_errno(void);
+  if (shadowhook_get_init_errno() != 0) return false;
+
 #if defined(__aarch64__)
   return true;
 #elif defined(__arm__)
