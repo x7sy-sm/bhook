@@ -184,9 +184,11 @@ void bh_elf_manager_refresh(bool sync_clean, bh_elf_manager_post_add_cb_t cb, vo
 
   // do callback for newborn ELFs (no need to lock)
   if (NULL != cb) {
-    bh_elf_t *new_elf;
-    TAILQ_FOREACH(new_elf, &new_elfs, link_list_new) {
+    bh_elf_t *new_elf, *next;
+    TAILQ_FOREACH_SAFE(new_elf, &new_elfs, link_list_new, next) {
+      TAILQ_REMOVE(&new_elfs, new_elf, link_list_new);
       cb(new_elf, cb_arg);
+      bh_elf_decrement_ref_count(new_elf);
     }
   }
 }

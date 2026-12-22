@@ -29,3 +29,4 @@ void bh_task_manager_del(bh_task_t *task);
 
 void bh_task_manager_hook(bh_task_t *task);
 int bh_task_manager_unhook(bh_task_t *task);
+void bh_task_manager_refresh_loaded_elfs(void);

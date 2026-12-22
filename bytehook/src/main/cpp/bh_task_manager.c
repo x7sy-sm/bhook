@@ -69,18 +69,22 @@ static void bh_task_manager_hook_elf(bh_elf_t *elf) {
   pthread_rwlock_unlock(&bh_tasks_lock);
 }
 
-#if BH_LINKER_MAYBE_NOT_SUPPORT_DL_INIT_FINI_MONITOR
 static void bh_task_manager_post_new_elf(bh_elf_t *elf, void *arg) {
   (void)arg;
   bh_task_manager_hook_elf(elf);
 }
 
-static void bh_task_manager_post_dlopen(void *arg) {
-  BH_LOG_INFO("task manager: post dlopen() OK");
-
+void bh_task_manager_refresh_loaded_elfs(void) {
   bh_dl_monitor_dlclose_rdlock();
-  bh_elf_manager_refresh(false, bh_task_manager_post_new_elf, arg);
+  bh_elf_manager_refresh(false, bh_task_manager_post_new_elf, NULL);
   bh_dl_monitor_dlclose_unlock();
+}
+
+#if BH_LINKER_MAYBE_NOT_SUPPORT_DL_INIT_FINI_MONITOR
+static void bh_task_manager_post_dlopen(void *arg) {
+  (void)arg;
+  BH_LOG_INFO("task manager: post dlopen() OK");
+  bh_task_manager_refresh_loaded_elfs();
 }
 
 static void bh_task_manager_post_dlclose(bool sync_refresh, void *arg) {
